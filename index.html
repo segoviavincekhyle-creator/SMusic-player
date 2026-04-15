@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="en">
+  <head>
+
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Segovia Music Player</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+    <style>
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background: radial-gradient(circle at top, rgba(255,255,255,0.8), transparent 35%),
+                    linear-gradient(180deg, #95d1ff 0%, #7ec9ff 35%, #5fb1e6 100%);
+        color: #0d263b;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      }
+
+      .page-header {
+        position: relative;
+        z-index: 1;
+        text-align: center;
+        padding: 4rem 1rem 2rem;
+      }
+
+      .page-header h1 {
+        font-size: clamp(2.4rem, 4vw, 4rem);
+        letter-spacing: 0.04em;
+        margin-bottom: 0.5rem;
+        text-shadow: 0 1px 20px rgba(0, 0, 0, 0.12);
+      }
+
+      .page-header p {
+        color: #07293d;
+        opacity: 0.8;
+        margin-bottom: 0;
+      }
+
+      .music-card {
+        position: relative;
+        z-index: 1;
+        background: rgba(255, 255, 255, 0.95);
+        border: 1px solid rgba(255, 255, 255, 0.6);
+        border-radius: 1.5rem;
+        box-shadow: 0 25px 60px rgba(0, 0, 0, 0.12);
+        backdrop-filter: blur(14px);
+      }
+
+      .music-card .card-body {
+        min-height: 420px;
+      }
+
+      .playlist-link {
+        display: block;
+        width: 100%;
+        color: #0d263b;
+        transition: background 0.2s ease, transform 0.2s ease;
+      }
+
+      .playlist-link:hover {
+        background: rgba(126, 201, 255, 0.15);
+        transform: translateX(4px);
+      }
+
+      .album-title {
+        font-weight: 600;
+      }
+
+      .instruction-box {
+        background: rgba(0, 104, 190, 0.08);
+        border: 1px solid rgba(0, 104, 190, 0.12);
+        border-radius: 1rem;
+        padding: 1.25rem;
+      }
+
+      .cover-wrapper {
+        overflow: hidden;
+        border-radius: 1.25rem;
+        margin-bottom: 1rem;
+        background: linear-gradient(135deg, rgba(149, 209, 255, 0.35), rgba(126, 201, 255, 0.14));
+      }
+
+      .cover-image {
+        width: 100%;
+        height: 220px;
+        object-fit: contain;
+        object-position: top;
+        display: block;
+      }
+
+      .cloud {
+        position: absolute;
+        background: rgba(255, 255, 255, 0.85);
+        border-radius: 90px;
+        filter: blur(0.5px);
+        z-index: -1;
+        pointer-events: none;
+      }
+
+      .cloud1 { width: 130px; height: 72px; top: 8%; left: 8%; }
+      .cloud2 { width: 90px; height: 48px; top: 18%; right: 12%; }
+      .cloud3 { width: 160px; height: 80px; top: 6%; left: 50%; }
+
+      .fixed-footer {
+        position: fixed;
+        bottom: 1rem;
+        left: 50%;
+        transform: translateX(-50%);
+        max-width: 520px;
+        width: calc(100% - 2rem);
+        padding: 0.9rem 1rem;
+        background: rgba(255, 255, 255, 0.9);
+        border-radius: 1rem;
+        border: 1px solid rgba(255, 255, 255, 0.7);
+        box-shadow: 0 16px 40px rgba(0, 0, 0, 0.08);
+        text-align: center;
+      }
+
+      @media (max-width: 767px) {
+        .page-header {
+          padding-top: 3rem;
+        }
+
+        .fixed-footer {
+          position: static;
+          transform: none;
+          margin: 1rem;
+        }
+      }
+    </style>
+
+  </head>
+  <body>
+    <div class="cloud cloud1"></div>
+    <div class="cloud cloud2"></div>
+    <div class="cloud cloud3"></div>
+
+    <div class="page-header">
+      <h1>Smusic Player</h1>
+      <p>A clean album list with easy song links</p>
+    </div>
+
+    <div class="container pb-5">
+      <div class="music-card p-4">
+        <div class="row gy-4">
+          <div class="col-lg-8">
+            <div class="mb-3">
+              <span class="badge bg-primary text-white">25 Songs</span>
+              <span class="badge bg-info text-white ms-2">5 Albums</span>
+            </div>
+            <div class="accordion" id="albumsAccordion">
+              
+            </div>
+          </div>
+          <div class="col-lg-4">
+            <div class="card h-100">
+              <div class="card-body d-flex flex-column justify-content-center">
+                <div class="cover-wrapper">
+                <img id="nowPlayingCover" class="cover-image" src="" alt="Current album cover">
+              </div>
+              <h5 class="card-title mb-3">Now playing</h5>
+                <p class="mb-1"><strong id="nowPlayingTitle">Choose a song</strong></p>
+                <p class="text-muted mb-3" id="nowPlayingArtist">Click any track below to play it here.</p>
+                <audio id="audioPlayer" controls preload="metadata" class="w-100">
+                  <source id="audioSource" src="" type="audio/mpeg">
+                  Your browser does not support audio playback.
+                </audio>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
+    <script>
+      
+      const songs = [
+        
+        { title: 'Anyone', artist: 'Justin Bieber', album: 'Justice', src: 'JustinBieber_Justice/Justin_Bieber_-_Anyone__Lyrics_(256k).mp3' },
+        { title: 'Ghost', artist: 'Justin Bieber', album: 'Justice', src: 'JustinBieber_Justice/Justin_Bieber_-_Ghost(256k).mp3' },
+        { title: 'Hold On', artist: 'Justin Bieber', album: 'Justice', src: 'JustinBieber_Justice/Justin_Bieber_-_Hold_On__Lyrics_(256k).mp3' },
+        { title: 'Holy', artist: 'Justin Bieber ft. Chance The Rapper', album: 'Justice', src: 'JustinBieber_Justice/Justin_Bieber_-_Holy__Lyrics__ft._Chance_The_Rapper(256k).mp3' },
+        { title: 'Peaches', artist: 'Justin Bieber ft. Daniel Caesar, Giveon', album: 'Justice', src: 'JustinBieber_Justice/Justin_Bieber_-_Peaches_ft._Daniel_Caesar,_Giveon(256k).mp3' },
+        
+        { title: 'They Don\'t Know About Us', artist: 'One Direction', album: 'Take Me Home', src: 'OneDirection_Takemehome/One_Direction_-_They_Don_t_Know_About_Us__Audio_(256k).mp3' },
+        { title: 'Rock Me', artist: 'One Direction', album: 'Take Me Home', src: 'OneDirection_Takemehome/One_Direction_-_Rock_Me__Audio_(256k).mp3' },
+        { title: 'Magic', artist: 'One Direction', album: 'Take Me Home', src: 'OneDirection_Takemehome/One_Direction_-_Magic__Audio_(256k).mp3' },
+        { title: 'Live While We\'re Young', artist: 'One Direction', album: 'Take Me Home', src: 'OneDirection_Takemehome/One_Direction_-_Live_While_We_re_Young(256k).mp3' },
+        { title: 'Kiss You', artist: 'One Direction', album: 'Take Me Home', src: 'OneDirection_Takemehome/One_Direction_-_Kiss_You__Official_(256k).mp3' },
+        
+        { title: 'Castle On The Hill', artist: 'Ed Sheeran', album: 'Divide', src: 'edSheeran_divide/Ed_Sheeran_-_Castle_On_The_Hill__Lyrics_(256k).mp3' },
+        { title: 'Galway Girl', artist: 'Ed Sheeran', album: 'Divide', src: 'edSheeran_divide/Ed_Sheeran_-_Galway_Girl__Lyrics_(256k).mp3' },
+        { title: 'Happier', artist: 'Ed Sheeran', album: 'Divide', src: 'edSheeran_divide/Ed_Sheeran_-_Happier__Lyrics_(256k).mp3' },
+        { title: 'Perfect', artist: 'Ed Sheeran', album: 'Divide', src: 'edSheeran_divide/Ed_Sheeran_-_Perfect__Lyrics_(256k).mp3' },
+        { title: 'Shape of You', artist: 'Ed Sheeran', album: 'Divide', src: 'edSheeran_divide/Ed_Sheeran_-_Shape_of_You(256k).mp3' },
+        
+        { title: 'Grenade', artist: 'Bruno Mars', album: 'Doo-Wops & Hooligans', src: 'BrunoMars_Doo-Wops & Hooligans/Bruno_Mars_-_Grenade__Lyrics_(256k).mp3' },
+        { title: 'Just The Way You Are', artist: 'Bruno Mars', album: 'Doo-Wops & Hooligans', src: 'BrunoMars_Doo-Wops & Hooligans/Bruno_Mars_-_Just_The_Way_You_Are__Lyrics_(256k).mp3' },
+        { title: 'Marry You', artist: 'Bruno Mars', album: 'Doo-Wops & Hooligans', src: 'BrunoMars_Doo-Wops & Hooligans/Bruno_Mars_-_Marry_You__Official_Lyric_Video_(256k).mp3' },
+        { title: 'Talking To The Moon', artist: 'Bruno Mars', album: 'Doo-Wops & Hooligans', src: 'BrunoMars_Doo-Wops & Hooligans/Bruno_Mars_-_Talking_To_The_Moon__Official_Lyric_Video_(256k).mp3' },
+        { title: 'The Lazy Song', artist: 'Bruno Mars', album: 'Doo-Wops & Hooligans', src: 'BrunoMars_Doo-Wops & Hooligans/Bruno_Mars_-_The_Lazy_Song__Lyrics_(256k).mp3' },
+        
+        { title: 'Binhi', artist: 'Arthur Nery', album: 'Letters Never Sent', src: 'ArthurNery_lettersNeverSent/Arthur_Nery_-_Binhi__Official_Lyric_Video_(256k).mp3' },
+        { title: 'Higa', artist: 'Arthur Nery', album: 'Letters Never Sent', src: 'ArthurNery_lettersNeverSent/Arthur_Nery_-_Higa__Lyrics_(256k).mp3' },
+        { title: 'Isa Lang', artist: 'Arthur Nery', album: 'Letters Never Sent', src: 'ArthurNery_lettersNeverSent/Arthur_Nery_-_Isa_Lang__Lyrics_(256k).mp3' },
+        { title: 'Pagsamo', artist: 'Arthur Nery', album: 'Letters Never Sent', src: 'ArthurNery_lettersNeverSent/Arthur_Nery_-_Pagsamo__Lyrics_(256k).mp3' },
+        { title: 'Take All The Love', artist: 'Arthur Nery', album: 'Letters Never Sent', src: 'ArthurNery_lettersNeverSent/Arthur_Nery_-_TAKE_ALL_THE_LOVE(256k).mp3' }
+      ];
+
+      const audioPlayer = document.getElementById('audioPlayer');
+      const audioSource = document.getElementById('audioSource');
+      const nowPlayingCover = document.getElementById('nowPlayingCover');
+      const nowPlayingTitle = document.getElementById('nowPlayingTitle');
+      const nowPlayingArtist = document.getElementById('nowPlayingArtist');
+
+      const coverPlaceholder = 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#94d4ff"/><stop offset="1" stop-color="#6ba5f3"/></linearGradient></defs><rect width="640" height="360" rx="32" fill="url(%23g)"/><g fill="#ffffff" opacity="0.9"><circle cx="320" cy="180" r="88"/><path d="M330 135v80c0 9-7 16-16 16s-16-7-16-16v-44c-22-4-39-23-39-46 0-26 21-47 47-47s47 21 47 47c0 6-1 12-3 18h11c3-8 5-16 5-24 0-31-25-56-56-56s-56 25-56 56 25 56 56 56c9 0 18-2 25-5z"/></g></svg>');
+      const albumCovers = {
+        'Justice': 'justice.jpg',
+        'Take Me Home': 'take me home.jpg',
+        'Divide': 'divide.jpg',
+        'Doo-Wops & Hooligans': 'doo wops and hooligans cover.jpg',
+        'Letters Never Sent': 'letters never sent.jpg'
+      };
+
+      let currentSongIndex = -1;
+
+      
+      const albums = {};
+      songs.forEach(song => {
+        if (!albums[song.album]) albums[song.album] = [];
+        albums[song.album].push(song);
+      });
+
+      function setNowPlaying(song) {
+        nowPlayingTitle.textContent = song.title;
+        nowPlayingArtist.textContent = `${song.artist} · ${song.album}`;
+        nowPlayingCover.src = albumCovers[song.album] || coverPlaceholder;
+      }
+
+      nowPlayingCover.onerror = () => {
+        nowPlayingCover.src = coverPlaceholder;
+      };
+
+      nowPlayingCover.src = coverPlaceholder;
+
+      function playSong(song) {
+        if (audioSource.getAttribute('src') !== song.src) {
+          audioSource.src = song.src;
+          audioPlayer.load();
+        }
+        audioPlayer.play().catch(() => {});
+        setNowPlaying(song);
+      }
+
+      
+      const accordion = document.getElementById('albumsAccordion');
+      let albumIndex = 0;
+      for (const [albumName, albumSongs] of Object.entries(albums)) {
+        const item = document.createElement('div');
+        item.className = 'accordion-item';
+        item.innerHTML = `
+          <h2 class="accordion-header">
+            <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapse${albumIndex}" aria-expanded="true" aria-controls="collapse${albumIndex}">
+              ${albumName}
+            </button>
+          </h2>
+          <div id="collapse${albumIndex}" class="accordion-collapse collapse ${albumIndex === 0 ? 'show' : ''}" data-bs-parent="#albumsAccordion">
+            <div class="accordion-body">
+              <ul class="list-group" id="songs-${albumIndex}">
+              </ul>
+            </div>
+          </div>
+        `;
+        accordion.appendChild(item);
+        const songList = item.querySelector(`#songs-${albumIndex}`);
+        albumSongs.forEach(song => {
+          const li = document.createElement('li');
+          li.className = 'list-group-item p-1';
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.className = 'btn btn-link text-start w-100 text-decoration-none';
+          button.style.color = 'inherit';
+          button.textContent = `${song.title} - ${song.artist}`;
+          button.addEventListener('click', () => playSong(song));
+          li.appendChild(button);
+          songList.appendChild(li);
+        });
+        albumIndex++;
+      }
+    </script>
+  </body>
+</html>
